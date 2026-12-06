@@ -16,7 +16,7 @@ import (
 
 var rulesetYAML []byte
 
-// Rules returns every rule of the catalogue, ordered by identifier.
+// Rules returns the full rule catalogue, ordered by identifier.
 func Rules() []rules.Rule {
 	return rules.All()
 }
