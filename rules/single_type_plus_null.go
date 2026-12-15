@@ -60,7 +60,6 @@ func SingleTypePlusNull() Rule {
 		Severity:    model.SeverityWarn,
 		Given:       "$",
 		Type:        TypeStyle,
-		Formats:     []string{formatOAS31},
 		Check:       PerSchema(checkSingleTypePlusNull),
 	})
 }

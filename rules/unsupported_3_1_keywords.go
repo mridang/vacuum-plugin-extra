@@ -58,7 +58,6 @@ func Unsupported31Keywords() Rule {
 		Severity:    model.SeverityWarn,
 		Given:       "$",
 		Type:        TypeValidation,
-		Formats:     []string{formatOAS31},
 		Options: []Option{{
 			Name:        "keywords",
 			Description: "The top-level keywords that must not be used.",

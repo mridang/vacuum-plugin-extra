@@ -16,11 +16,6 @@ import (
 
 var rulesetYAML []byte
 
-// Rules returns every rule of the catalogue, ordered by identifier.
-func Rules() []rules.Rule {
-	return rules.All()
-}
-
 // Functions returns the custom functions of the catalogue keyed by function
 // name, ready to be passed to vacuum as RuleSetExecution.CustomFunctions.
 func Functions() map[string]model.RuleFunction {
@@ -36,14 +31,14 @@ func Functions() map[string]model.RuleFunction {
 }
 
 // Register adds every rule of the catalogue to a vacuum plugin manager.
-func Register(manager *plugin.Manager) {
+func Register(manager *plugin.Manager, prefix string) {
 	for name, function := range Functions() {
-		manager.RegisterFunction(name, function)
+		manager.RegisterFunction(prefix+name, function)
 	}
 }
 
 // Ruleset returns the contents of ruleset.yaml, the ruleset that enables every
 // rule of the catalogue with its default severity and options.
-func Ruleset() []byte {
-	return append([]byte(nil), rulesetYAML...)
+func Ruleset() string {
+	return string(rulesetYAML)
 }

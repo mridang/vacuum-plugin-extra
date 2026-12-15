@@ -80,7 +80,6 @@ func Openapi31AllowedSchemaKeywords() Rule {
 		Severity:    model.SeverityError,
 		Given:       "$",
 		Type:        TypeValidation,
-		Formats:     []string{formatOAS31},
 		Options: []Option{
 			{
 				Name:        openapi31AllowedSchemaKeywordsProfile,

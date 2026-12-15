@@ -83,7 +83,6 @@ func ExampleValueXorExternal() Rule {
 		Severity:    model.SeverityError,
 		Given:       "$",
 		Type:        TypeValidation,
-		Formats:     []string{formatOAS3},
 		Options: []Option{
 			{
 				Name:        "forbidBoth",

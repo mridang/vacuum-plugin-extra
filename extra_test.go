@@ -32,7 +32,7 @@ func TestRulesetIsUpToDate(t *testing.T) {
 
 	// dprint reformats the file, so compare the parsed content, not the bytes.
 	require.Equal(t, parseYAML(t, want), parseYAML(t, got), "ruleset.yaml is stale: run go generate ./...")
-	require.Equal(t, parseYAML(t, got), parseYAML(t, extra.Ruleset()), "embedded ruleset differs from ruleset.yaml")
+	require.Equal(t, parseYAML(t, got), parseYAML(t, []byte(extra.Ruleset())), "embedded ruleset differs from ruleset.yaml")
 }
 
 func parseYAML(t *testing.T, data []byte) any {
@@ -51,7 +51,7 @@ func TestCatalogueMetadata(t *testing.T) {
 	seen := map[string]bool{}
 	severities := []string{model.SeverityError, model.SeverityWarn, model.SeverityInfo, model.SeverityHint}
 
-	for _, rule := range extra.Rules() {
+	for _, rule := range rules.All() {
 		spec := rule.Spec()
 		require.Regexp(t, kebab, rule.ID())
 		require.False(t, seen[rule.ID()], "duplicate rule %s", rule.ID())
@@ -73,7 +73,7 @@ func TestRegisterAddsEveryRule(t *testing.T) {
 	t.Parallel()
 
 	manager := plugin.CreatePluginManager()
-	extra.Register(manager)
+	extra.Register(manager, "")
 
 	require.Equal(t, len(rules.All()), manager.LoadedFunctionCount())
 	require.Contains(t, manager.GetCustomFunctions(), "extra-summary-no-trailing-period")
@@ -86,11 +86,11 @@ const fixtureDir = "testdata/fire"
 func TestEveryRuleFires(t *testing.T) {
 	t.Parallel()
 
-	for _, rule := range extra.Rules() {
+	for _, rule := range rules.All() {
 		t.Run(rule.ID(), func(t *testing.T) {
 			t.Parallel()
 
-			name := filepath.Join(fixtureDir, rules.ShortName(rule.ID()))
+			name := filepath.Join(fixtureDir, rules.ShortName(rule.ID(), false))
 
 			document, err := os.ReadFile(name + ".yaml")
 			require.NoError(t, err, "add a violating document for %s", rule.ID())
@@ -106,8 +106,8 @@ func TestEveryFixtureBelongsToARule(t *testing.T) {
 	t.Parallel()
 
 	known := map[string]bool{}
-	for _, rule := range extra.Rules() {
-		known[rules.ShortName(rule.ID())] = true
+	for _, rule := range rules.All() {
+		known[rules.ShortName(rule.ID(), false)] = true
 	}
 
 	entries, err := os.ReadDir(fixtureDir)
@@ -139,7 +139,7 @@ func fixtureOptions(t *testing.T, path string) ruletest.Options {
 func TestEmbeddedRulesetKeepsRefsUnresolved(t *testing.T) {
 	t.Parallel()
 
-	set, err := rulesets.CreateRuleSetFromData(extra.Ruleset())
+	set, err := rulesets.CreateRuleSetFromData([]byte(extra.Ruleset()))
 	require.NoError(t, err)
 	require.Len(t, set.Rules, len(rules.All()))
 

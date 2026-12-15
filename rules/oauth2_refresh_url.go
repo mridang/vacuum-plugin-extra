@@ -73,7 +73,6 @@ func OAuth2RefreshURL() Rule {
 		Severity:    model.SeverityError,
 		Given:       "$",
 		Type:        TypeStyle,
-		Formats:     []string{formatOAS3},
 		Check:       OnDocument(checkOAuth2RefreshURL),
 	})
 }

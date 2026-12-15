@@ -22,7 +22,7 @@ type Options map[string]any
 func Run(t *testing.T, rule rules.Rule, document string, options Options) []model.RuleFunctionResult {
 	t.Helper()
 
-	entry := rule.RuleEntryWith(options)
+	entry := rule.RuleEntryOverrides(options)
 
 	result := motor.ApplyRulesToRuleSet(&motor.RuleSetExecution{
 		RuleSet:           &rulesets.RuleSet{Rules: map[string]*model.Rule{rule.ID(): entry}},

@@ -68,7 +68,6 @@ func WebhookRestrictions() Rule {
 		Severity:    model.SeverityWarn,
 		Given:       "$",
 		Type:        TypeValidation,
-		Formats:     []string{formatOAS31},
 		Options: []Option{
 			{
 				Name:        webhookRestrictionsCallbacksOption,

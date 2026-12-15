@@ -79,7 +79,6 @@ func QueryArrayStyleForm() Rule {
 		Severity:    model.SeverityWarn,
 		Given:       "$",
 		Type:        TypeStyle,
-		Formats:     []string{formatOAS3},
 		Check:       OnDocument(checkQueryArrayStyleForm),
 	})
 }

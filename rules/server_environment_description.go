@@ -80,7 +80,6 @@ func ServerEnvironmentDescription() Rule {
 		Severity:    model.SeverityError,
 		Given:       "$",
 		Type:        TypeStyle,
-		Formats:     []string{formatOAS3},
 		Options: []Option{
 			{
 				Name:        literalPattern,

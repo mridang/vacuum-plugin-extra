@@ -17,11 +17,7 @@ import (
 
 // IDPrefix is prepended to the name of every rule so that the identifiers never
 // clash with the rules that vacuum ships.
-const IDPrefix = "extra-"
-
-// SeverityOff is the severity that switches a rule off. vacuum's ruleset schema
-// accepts it next to error, warn, info and hint.
-const SeverityOff = "off"
+const IDPrefix = "vx-"
 
 // categoryName is the category that every function of this package reports.
 const categoryName = "extra"
@@ -64,9 +60,6 @@ type Spec struct {
 	Given string
 	// Type is the vacuum rule type, "style" or "validation".
 	Type string
-	// Formats restricts the rule to the listed document formats. It is empty
-	// for rules that apply to every OpenAPI version.
-	Formats []string
 	// Options lists the functionOptions the rule understands.
 	Options []Option
 	// Check is the implementation of the rule.
@@ -121,7 +114,7 @@ func (r Rule) GetCategory() string {
 func (r Rule) RunRule(nodes []*yaml.Node, ctx model.RuleFunctionContext) []model.RuleFunctionResult {
 	log := slog.Default().With("rule", r.ID())
 
-	if ctx.Rule != nil && ctx.Rule.Severity == SeverityOff {
+	if ctx.Rule != nil && ctx.Rule.Severity == "off" {
 		log.Debug("rule skipped", "reason", "severity off")
 
 		return nil
@@ -168,12 +161,12 @@ func (r Rule) result(finding Finding, matched *yaml.Node, context model.RuleFunc
 // RuleEntry returns the model.Rule that wires the function into a ruleset,
 // carrying the given JSONPath, the severity and the default options.
 func (r Rule) RuleEntry() *model.Rule {
-	return r.RuleEntryWith(nil)
+	return r.RuleEntryOverrides(nil)
 }
 
-// RuleEntryWith is RuleEntry with the given functionOptions layered over the
+// RuleEntryOverrides is RuleEntry with the given functionOptions layered over the
 // defaults of the rule.
-func (r Rule) RuleEntryWith(overrides map[string]any) *model.Rule {
+func (r Rule) RuleEntryOverrides(overrides map[string]any) *model.Rule {
 	options := maps.Collect(func(yield func(string, any) bool) {
 		for _, option := range r.spec.Options {
 			if option.Default != nil && !yield(option.Name, option.Default) {
@@ -195,7 +188,6 @@ func (r Rule) RuleEntryWith(overrides map[string]any) *model.Rule {
 		Message:     "{{error}}",
 		HowToFix:    r.spec.HowToFix,
 		Given:       r.spec.Given,
-		Formats:     r.spec.Formats,
 		Severity:    r.spec.Severity,
 		Type:        r.spec.Type,
 		Then: model.RuleAction{
@@ -206,14 +198,18 @@ func (r Rule) RuleEntryWith(overrides map[string]any) *model.Rule {
 }
 
 // ShortName returns the rule name without the IDPrefix.
-func ShortName(id string) string {
+func ShortName(id string, keepPrefix bool) string {
+	if keepPrefix {
+		return id
+	}
+
 	return strings.TrimPrefix(id, IDPrefix)
 }
 
 // Rule types accepted by Spec.Type.
 const (
 	// TypeStyle marks a rule that enforces a convention.
-	TypeStyle = "style"
+	TypeStyle = "convention"
 	// TypeValidation marks a rule that enforces correctness.
 	TypeValidation = "validation"
 )

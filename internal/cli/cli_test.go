@@ -14,6 +14,7 @@ import (
 
 	extra "github.com/mridang/vacuum-plugin-extra"
 	"github.com/mridang/vacuum-plugin-extra/internal/cli"
+	"github.com/mridang/vacuum-plugin-extra/rules"
 )
 
 const sampleSpec = `openapi: 3.0.3
@@ -194,7 +195,7 @@ func rulesetFor(t *testing.T, id, severity string, options map[string]any) strin
 		Rules map[string]map[string]any `yaml:"rules"`
 	}
 
-	require.NoError(t, yaml.Unmarshal(extra.Ruleset(), &doc))
+	require.NoError(t, yaml.Unmarshal([]byte(extra.Ruleset()), &doc))
 
 	entry := doc.Rules[id]
 	require.NotNil(t, entry, id)
@@ -222,7 +223,7 @@ func TestRunSkipsEveryRuleSwitchedOff(t *testing.T) {
 
 	spec := writeSpec(t)
 
-	for _, rule := range extra.Rules() {
+	for _, rule := range rules.All() {
 		t.Run(rule.ID(), func(t *testing.T) {
 			t.Parallel()
 
@@ -239,7 +240,7 @@ func TestRunSkipsEveryRuleSwitchedOff(t *testing.T) {
 
 //nolint:paralleltest // the debug flag replaces the process wide default logger
 func TestRunLogsEachRuleSwitchedOffOnce(t *testing.T) {
-	for _, rule := range extra.Rules() {
+	for _, rule := range rules.All() {
 		var out, errOut bytes.Buffer
 
 		code := cli.Run([]string{"-debug", "-r", rulesetFor(t, rule.ID(), "off", nil), writeSpec(t)}, &out, &errOut)
@@ -290,7 +291,7 @@ func TestRunAcceptsEverySeverityForEveryRule(t *testing.T) {
 
 	spec := writeSpec(t)
 
-	for _, rule := range extra.Rules() {
+	for _, rule := range rules.All() {
 		t.Run(rule.ID(), func(t *testing.T) {
 			t.Parallel()
 

@@ -20,7 +20,7 @@ func TestEveryRuleDoesNothingWhenSwitchedOff(t *testing.T) {
 		t.Run(rule.ID(), func(t *testing.T) {
 			t.Parallel()
 
-			ctx := model.RuleFunctionContext{Rule: &model.Rule{Severity: rules.SeverityOff}}
+			ctx := model.RuleFunctionContext{Rule: &model.Rule{Severity: "off"}}
 
 			require.Empty(t, rule.RunRule([]*yaml.Node{root.Content[0]}, ctx))
 		})

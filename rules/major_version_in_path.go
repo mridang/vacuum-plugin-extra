@@ -65,7 +65,6 @@ func MajorVersionInPath() Rule {
 		Severity:    model.SeverityWarn,
 		Given:       "$",
 		Type:        TypeStyle,
-		Formats:     []string{formatOAS3},
 		Options: []Option{
 			{
 				Name:        "allowServerVersion",

@@ -16,7 +16,7 @@ import (
 // Boot is called by vacuum when the plugin is located. It registers every
 // custom function of the catalogue.
 func Boot(manager *plugin.Manager) {
-	extra.Register(manager)
+	extra.Register(manager, "")
 }
 
 func main() {

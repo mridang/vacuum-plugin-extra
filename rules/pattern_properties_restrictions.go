@@ -68,7 +68,6 @@ func PatternPropertiesRestrictions() Rule {
 		Severity:    model.SeverityWarn,
 		Given:       "$",
 		Type:        TypeValidation,
-		Formats:     []string{formatOAS31},
 		Check:       PerSchema(checkPatternPropertiesRestrictions),
 	})
 }

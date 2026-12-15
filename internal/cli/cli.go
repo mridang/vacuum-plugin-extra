@@ -189,14 +189,14 @@ func debugFromEnv() bool {
 }
 
 func listRules(out io.Writer) {
-	for _, rule := range extra.Rules() {
+	for _, rule := range rules.All() {
 		fmt.Fprintf(out, "%s\t%s\t%s\n", rule.ID(), rule.Spec().Severity, rule.Spec().Description)
 	}
 }
 
 func rulesetBytes(path string) ([]byte, error) {
 	if path == "" {
-		return extra.Ruleset(), nil
+		return []byte(extra.Ruleset()), nil
 	}
 
 	data, err := os.ReadFile(path)
@@ -288,7 +288,7 @@ func logRuleset(opts options, loaded, selected *rulesets.RuleSet, spec []byte) {
 		rule := loaded.Rules[id]
 
 		switch {
-		case rule.Severity == rules.SeverityOff:
+		case rule.Severity == "off":
 			log.Debug("rule skipped", "rule", id, "reason", "severity off")
 		case selected.Rules[id] == nil:
 			log.Debug("rule skipped", "rule", id, "reason", "not selected by -only")
@@ -344,7 +344,7 @@ func runnableRules(set *rulesets.RuleSet, only string) *rulesets.RuleSet {
 		RuleDefinitions:  set.RuleDefinitions,
 		Rules: maps.Collect(func(yield func(string, *model.Rule) bool) {
 			for id, rule := range set.Rules {
-				if rule.Severity == rules.SeverityOff || only != "" && !slices.Contains(ids, id) {
+				if rule.Severity == "off" || only != "" && !slices.Contains(ids, id) {
 					continue
 				}
 

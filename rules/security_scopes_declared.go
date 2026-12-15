@@ -94,7 +94,6 @@ func SecurityScopesDeclared() Rule {
 		Severity:    model.SeverityError,
 		Given:       "$",
 		Type:        TypeValidation,
-		Formats:     []string{formatOAS3},
 		Options: []Option{{
 			Name:        "allowedTypes",
 			Description: "Allowed scheme kinds: oauth2, bearer or any other security scheme type.",

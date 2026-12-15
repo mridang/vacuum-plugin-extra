@@ -75,7 +75,6 @@ func ArrayParameterSerialization() Rule {
 		Severity:    model.SeverityWarn,
 		Given:       "$",
 		Type:        TypeStyle,
-		Formats:     []string{formatOAS3},
 		Options: []Option{{
 			Name:        "in",
 			Description: "Parameter locations to check: query, header, path and cookie.",
